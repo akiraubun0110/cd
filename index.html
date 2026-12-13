@@ -1,0 +1,1916 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>座標守備陣｜國中數學座標與畢氏定理</title>
+<style>
+  :root {
+    --bg-night: #0b132b;
+    --bg-panel: #152238;
+    --bg-card: #1c2d4a;
+    --border-subtle: #2c436b;
+    --text-main: #f1f5f9;
+    --text-muted: #cbd5e1;
+    --accent-gold: #fbbf24;
+    --accent-cyan: #38bdf8;
+    --accent-green: #22c55e;
+    --accent-red: #ef4444;
+    --accent-purple: #a855f7;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--bg-night);
+    color: var(--text-main);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+    overflow-x: hidden;
+    display: flex;
+    justify-content: center;
+    min-height: 100vh;
+  }
+
+  .app-shell {
+    width: 100%;
+    max-width: 430px;
+    background: var(--bg-panel);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    border-left: 1px solid var(--border-subtle);
+    border-right: 1px solid var(--border-subtle);
+    position: relative;
+  }
+
+  /* Header (>= 56px height, >= 16px text) */
+  header {
+    background: #0f192d;
+    padding: 10px 12px;
+    min-height: 64px;
+    border-bottom: 1px solid var(--border-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .brand {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .brand h1 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--accent-gold);
+    letter-spacing: 0.5px;
+    line-height: 1.25;
+  }
+
+  .brand span {
+    font-size: 16px;
+    color: var(--text-muted);
+    line-height: 1.25;
+  }
+
+  .header-actions {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .icon-btn {
+    background: var(--bg-card);
+    color: var(--text-main);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 8px 11px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    min-height: 50px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .icon-btn:active {
+    transform: scale(0.97);
+  }
+
+  /* Difficulty Bar (>= 52px buttons, >= 16px font) */
+  .diff-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    padding: 8px 12px;
+    background: #111d33;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .diff-btn {
+    background: var(--bg-card);
+    color: var(--text-muted);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    min-height: 52px;
+    padding: 8px 4px;
+    font-size: 17px;
+    font-weight: 800;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s ease;
+  }
+
+  .diff-btn.active {
+    background: #1e3a8a;
+    color: #ffffff;
+    border-color: var(--accent-cyan);
+    box-shadow: 0 0 0 1px var(--accent-cyan);
+  }
+
+  /* Scoreboard & Batter Intel */
+  .hud-card {
+    margin: 8px 12px 4px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 10px 12px;
+  }
+
+  .scoreboard {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    text-align: center;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .stat-box .label {
+    font-size: 16px;
+    color: var(--text-muted);
+  }
+
+  .stat-box .val {
+    font-size: 21px;
+    font-weight: 800;
+    color: var(--text-main);
+  }
+
+  .stat-box .val.gold { color: var(--accent-gold); }
+  .stat-box .val.green { color: var(--accent-green); }
+  .stat-box .val.red { color: var(--accent-red); }
+
+  .batter-intel {
+    padding-top: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .intel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  .badge-hand { background: #312e81; color: #e0e7ff; border: 1px solid #4f46e5; }
+  .badge-type { background: #78350f; color: #fef3c7; border: 1px solid #d97706; }
+  .badge-task { background: #4c1d95; color: #f3e8ff; border: 1px solid #9333ea; }
+
+  .intel-desc {
+    font-size: 16px;
+    color: #f1f5f9;
+  }
+
+  /* Field SVG Wrapper */
+  .field-container {
+    position: relative;
+    margin: 6px 12px;
+    background: #081221;
+    border: 2px solid var(--border-subtle);
+    border-radius: 14px;
+    overflow: hidden;
+    touch-action: none;
+  }
+
+  svg#fieldSvg {
+    width: 100%;
+    height: auto;
+    display: block;
+    user-select: none;
+  }
+
+  /* Floating Drag Coordinate Tooltip */
+  .drag-tooltip {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(15, 23, 42, 0.95);
+    border: 2px solid var(--accent-gold);
+    color: #fff;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 16px;
+    font-weight: 800;
+    pointer-events: none;
+    white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    z-index: 10;
+    display: none;
+  }
+
+  .drag-tooltip.visible {
+    display: block;
+  }
+
+  /* Validation / Status Banner */
+  .status-banner {
+    margin: 4px 12px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 600;
+    background: #172554;
+    border: 1px solid #3b82f6;
+    color: #dbeafe;
+  }
+
+  .status-banner.error {
+    background: #450a0a;
+    border-color: var(--accent-red);
+    color: #fecaca;
+  }
+
+  .status-banner.warn {
+    background: #451a03;
+    border-color: var(--accent-gold);
+    color: #fef3c7;
+  }
+
+  .status-banner.flying {
+    background: #1e1b4b;
+    border-color: var(--accent-purple);
+    color: #f3e8ff;
+    text-align: center;
+    font-weight: 800;
+  }
+
+  /* Fielder Roster & Coordinate Input */
+  .roster-panel {
+    margin: 4px 12px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 10px;
+  }
+
+  .roster-title {
+    font-size: 16px;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .fielder-chips {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+
+  .f-chip {
+    background: #0f192d;
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    padding: 6px 2px;
+    min-height: 54px;
+    text-align: center;
+    cursor: pointer;
+    font-size: 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .f-chip.selected {
+    border-color: var(--accent-gold);
+    background: #272215;
+    box-shadow: 0 0 0 1px var(--accent-gold);
+  }
+
+  .f-chip.warn-infield {
+    border-color: #f97316;
+  }
+
+  .f-chip .pos {
+    font-weight: 800;
+    color: var(--accent-cyan);
+    display: block;
+    font-size: 16px;
+    line-height: 1.2;
+  }
+
+  .f-chip .coords {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 16px;
+    color: #f8fafc;
+    line-height: 1.2;
+  }
+
+  /* Coordinate Direct Input Bar */
+  .coord-editor {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--border-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .coord-editor label {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--accent-gold);
+  }
+
+  .coord-inputs {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .coord-inputs input {
+    width: 58px;
+    height: 48px;
+    background: #0b132b;
+    border: 1px solid var(--accent-cyan);
+    border-radius: 10px;
+    color: #fff;
+    font-size: 18px;
+    font-weight: 700;
+    text-align: center;
+  }
+
+  .btn-apply {
+    min-height: 48px;
+    padding: 0 14px;
+    background: #0284c7;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* Primary Action Buttons (>= 56px height, >= 16px font) */
+  .action-area {
+    padding: 8px 12px 18px;
+    display: flex;
+    gap: 8px;
+  }
+
+  .btn-primary {
+    flex: 1;
+    min-height: 58px;
+    background: linear-gradient(135deg, #16a34a, #15803d);
+    color: #ffffff;
+    border: none;
+    border-radius: 14px;
+    font-size: 19px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(22, 163, 74, 0.4);
+    letter-spacing: 0.5px;
+  }
+
+  .btn-primary:disabled {
+    background: #334155;
+    color: #94a3b8;
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+
+  .btn-secondary {
+    flex: 1;
+    min-height: 58px;
+    padding: 0 14px;
+    background: var(--bg-card);
+    color: var(--text-main);
+    border: 1px solid var(--accent-cyan);
+    border-radius: 14px;
+    font-size: 18px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  /* Play Result & Math Explanation Card */
+  .result-panel {
+    margin: 4px 12px 12px;
+    background: #0f172a;
+    border: 2px solid var(--accent-cyan);
+    border-radius: 14px;
+    padding: 12px;
+    display: none;
+  }
+
+  .result-panel.visible {
+    display: block;
+  }
+
+  .result-outcome {
+    font-size: 20px;
+    font-weight: 900;
+    margin-bottom: 6px;
+  }
+
+  .outcome-out { color: var(--accent-green); }
+  .outcome-hit { color: var(--accent-gold); }
+  .outcome-hr { color: var(--accent-red); }
+
+  .math-box {
+    background: #1e293b;
+    border-radius: 10px;
+    padding: 10px;
+    margin: 8px 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 16px;
+    line-height: 1.6;
+    color: #f8fafc;
+    border-left: 4px solid var(--accent-cyan);
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .coach-feedback {
+    font-size: 16px;
+    color: #f1f5f9;
+    margin-bottom: 12px;
+  }
+
+  /* Advanced Verification Quiz Box */
+  .verify-box {
+    background: #2e1065;
+    border: 1px solid #a855f7;
+    border-radius: 10px;
+    padding: 10px;
+    margin: 8px 0;
+  }
+
+  .verify-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+    flex-wrap: wrap;
+  }
+
+  .verify-row input {
+    width: 88px;
+    height: 48px;
+    font-size: 18px;
+    font-weight: 800;
+    text-align: center;
+    border-radius: 8px;
+    border: 2px solid #c084fc;
+    background: #0f172a;
+    color: #fff;
+  }
+
+  /* Modals */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.85);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    padding: 14px;
+    z-index: 50;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-subtle);
+    border-radius: 16px;
+    width: 100%;
+    max-width: 410px;
+    max-height: 88vh;
+    overflow-y: auto;
+    padding: 16px;
+  }
+
+  .modal-card h2 {
+    margin: 0 0 10px;
+    font-size: 20px;
+    color: var(--accent-gold);
+  }
+
+  .modal-card h3 {
+    margin: 12px 0 4px;
+    font-size: 18px;
+    color: var(--accent-cyan);
+  }
+
+  .modal-card p, .modal-card li {
+    font-size: 16px;
+    color: #f1f5f9;
+    margin: 6px 0;
+  }
+
+  .modal-card ul {
+    padding-left: 20px;
+    margin: 4px 0;
+  }
+
+  .review-item {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    padding: 10px;
+    margin-bottom: 8px;
+    font-size: 16px;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #22c55e;
+    color: #052e16;
+    font-weight: 800;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 16px;
+    z-index: 100;
+    display: none;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.5);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+  <!-- Top Header -->
+  <header>
+    <div class="brand">
+      <h1>⚾ 座標守備陣</h1>
+      <span>直角座標平面 × 畢氏定理</span>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="icon-btn" id="btnBest">🏆 紀錄</button>
+      <button type="button" class="icon-btn" id="btnRules">📖 規則</button>
+    </div>
+  </header>
+
+  <!-- Difficulty Selector -->
+  <div class="diff-bar" role="group" aria-label="難度選擇">
+    <button type="button" class="diff-btn active" data-diff="rookie">新手版</button>
+    <button type="button" class="diff-btn" data-diff="junior">國中版</button>
+    <button type="button" class="diff-btn" data-diff="advanced">進階版</button>
+  </div>
+
+  <!-- Scoreboard & Batter Intelligence -->
+  <section class="hud-card" aria-label="記分板與打者情報">
+    <div class="scoreboard">
+      <div class="stat-box">
+        <div class="label">打席</div>
+        <div class="val gold" id="statInning">1 / 9</div>
+      </div>
+      <div class="stat-box">
+        <div class="label">抓下出局</div>
+        <div class="val green" id="statOuts">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="label">被安打</div>
+        <div class="val red" id="statHits">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="label">守備率</div>
+        <div class="val" id="statAcc">100%</div>
+      </div>
+    </div>
+
+    <div class="batter-intel">
+      <div class="intel-header">
+        <div>
+          <span class="badge badge-hand" id="batterHand">右打者</span>
+          <span class="badge badge-type" id="batterType">拉打型</span>
+        </div>
+        <span class="badge badge-task" id="specialTaskBadge" style="display:none;">反推站位題</span>
+      </div>
+      <div class="intel-desc" id="batterDesc">載入打者擊球傾向中...</div>
+    </div>
+  </section>
+
+  <!-- SVG Baseball Field with Cartesian Grid (Grid placed ABOVE Heatmap) -->
+  <div class="field-container" id="fieldContainer">
+    <div class="drag-tooltip" id="dragTooltip">SS (-2, 7) ｜ 第二象限</div>
+    <svg id="fieldSvg" viewBox="0 0 380 345" aria-label="直角座標棒球場平面圖">
+      <defs>
+        <clipPath id="fairClip">
+          <path id="fairClipPath" d="" />
+        </clipPath>
+        <radialGradient id="turfGrad" cx="50%" cy="92%" r="85%">
+          <stop offset="0%" stop-color="#1e563c" />
+          <stop offset="100%" stop-color="#0f2e20" />
+        </radialGradient>
+      </defs>
+
+      <!-- 1. Foul / Stadium Background -->
+      <rect x="0" y="0" width="380" height="345" fill="#091324" />
+
+      <!-- 2. Fair Territory Turf -->
+      <path id="fairTurf" d="" fill="url(#turfGrad)" />
+
+      <!-- 3. Heatmap Layer (Clipped to Fair Territory, BELOW Coordinate Grid) -->
+      <g id="heatmapLayer" clip-path="url(#fairClip)"></g>
+
+      <!-- 4. Coordinate Grid & Axes (ON TOP of Heatmap so numbers/lines stay crisp) -->
+      <g id="gridLayer"></g>
+
+      <!-- 5. Infield Dirt & Basepaths -->
+      <g id="diamondLayer"></g>
+
+      <!-- 6. Fielder Coverage Circles -->
+      <g id="coverageLayer"></g>
+
+      <!-- 7. Fixed & Movable Fielders -->
+      <g id="fieldersLayer"></g>
+
+      <!-- 8. Ball Flight & Distance Line Layer -->
+      <g id="playAnimLayer"></g>
+    </svg>
+  </div>
+
+  <!-- Validation / Hint Banner -->
+  <div class="status-banner" id="statusBanner">
+    拖曳野手或點選下方球員輸入整數座標，準備好後按「開球」！
+  </div>
+
+  <!-- Play Result & Step-by-Step Pythagorean Explanation -->
+  <section class="result-panel" id="resultPanel" aria-live="polite">
+    <div class="result-outcome" id="resultOutcome">接殺出局！</div>
+    <div class="math-box" id="mathFormulaBox"></div>
+
+    <!-- Advanced Mode Student Self-Check -->
+    <div class="verify-box" id="verifyBox" style="display:none;">
+      <div style="font-weight:700; color:#f3e8ff; font-size:16px;">
+        🧮 進階驗算挑戰：請算出根號內的平方和 <span id="verifyPrompt">Δx² + Δy²</span> = ?
+      </div>
+      <div class="verify-row">
+        <input type="number" id="verifyInput" placeholder="整數" inputmode="numeric">
+        <button type="button" class="btn-apply" id="btnCheckVerify" style="background:#9333ea;">驗算</button>
+        <span id="verifyFeedback" style="font-size:16px; font-weight:700;"></span>
+      </div>
+    </div>
+
+    <div class="coach-feedback" id="coachFeedback"></div>
+    <button type="button" class="btn-primary" id="btnNextBatter" style="width:100%;">下一位打者 ➔</button>
+  </section>
+
+  <!-- Fielder Roster & Direct Coordinate Input -->
+  <section class="roster-panel" id="rosterPanel" aria-label="野手座標面板">
+    <div class="roster-title">
+      <span>點選野手微調（P(0,3)、C(0,0)固定）</span>
+      <button type="button" id="btnResetPos" style="background:none;border:none;color:#38bdf8;font-weight:800;font-size:16px;cursor:pointer;padding:4px 0;">重設站位</button>
+    </div>
+    <div class="fielder-chips" id="fielderChips"></div>
+
+    <div class="coord-editor" id="coordEditor">
+      <label id="selectedFielderLabel">選取：SS 游擊</label>
+      <div class="coord-inputs">
+        <span>(</span>
+        <input type="number" id="inputX" step="1" min="-15" max="15" aria-label="X座標">
+        <span>,</span>
+        <input type="number" id="inputY" step="1" min="0" max="16" aria-label="Y座標">
+        <span>)</span>
+        <button type="button" class="btn-apply" id="btnApplyCoord">移動</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Primary Bottom Controls -->
+  <div class="action-area" id="mainActionArea">
+    <button type="button" class="btn-secondary" id="btnSkipAnim" style="display:none;">⏭ 跳過動畫</button>
+    <button type="button" class="btn-primary" id="btnPitch">⚾ 開球 (Pitch)</button>
+  </div>
+</div>
+
+<!-- Rules Modal -->
+<div class="modal-backdrop" id="rulesModal" role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
+  <div class="modal-card">
+    <h2 id="rulesTitle">📖 《座標守備陣》教學與規則</h2>
+    <h3>1. 球場直角座標平面（國一單元）</h3>
+    <ul>
+      <li><b>原點 (0, 0)</b>：本壘板。x 軸向右為正（一壘側），向左為負（三壘側）；y 軸朝中外野方向為正。</li>
+      <li><b>象限分布</b>：右半場為<b>第一象限 (+, +)</b>，左半場為<b>第二象限 (-, +)</b>，二壘 (0, 8) 與中外野在 <b>y 軸</b>上。</li>
+      <li><b>界內與全壘打牆</b>：界內區域必須滿足 <b>y ≥ |x|</b>，且距離原點半徑 <b>R = √(x² + y²) ≤ 16</b>。</li>
+    </ul>
+    <h3>2. 畢氏定理與守備距離（國二單元）</h3>
+    <ul>
+      <li>球落地時，系統計算落點 (x₂, y₂) 與最近野手 (x₁, y₁) 的距離：<b>d = √((x₂ - x₁)² + (y₂ - y₁)²)</b>。</li>
+      <li>每位野手周圍的圓圈代表其<b>守備覆蓋半徑</b>，落點在半徑內即可穩定接殺；若兩位野手距離落點完全相同（同距），將依守備優先順位（中外野 &gt; 游擊 &gt; 二壘 &gt; 三壘 &gt; 一壘 &gt; 左外野 &gt; 右外野）決定補位接球員。</li>
+    </ul>
+    <h3>3. 佈陣限制與戰術取捨</h3>
+    <ul>
+      <li><b>不可站界外</b>：野手不能站到界外區或全壘打牆外。</li>
+      <li><b>保持最小間距</b>：任兩位野手距離必須 <b>≥ 2</b>，不能全部擠在同一點。</li>
+      <li><b>內野趨前風險</b>：內野手若站得太靠近本壘（<b>R &lt; 6.5</b>），雖然能攔截短滾地，但一旦球打到內野身後，穿越形成安打的機率會大幅提高！</li>
+      <li><b>教學模擬註記</b>：打者落點熱區係依雙變量常態分布進行之教學機率模擬，顏色越深代表該區落點機率越高。</li>
+    </ul>
+    <button type="button" class="btn-primary" id="btnCloseRules" style="width:100%; margin-top:12px;">我懂了，開始佈陣！</button>
+  </div>
+</div>
+
+<!-- Best Records Modal -->
+<div class="modal-backdrop" id="bestModal" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <h2>🏆 教練生涯最佳紀錄</h2>
+    <div id="bestRecordsContent"></div>
+    <button type="button" class="btn-primary" id="btnCloseBest" style="width:100%; margin-top:12px;">關閉</button>
+  </div>
+</div>
+
+<!-- 9-Inning Summary Modal -->
+<div class="modal-backdrop" id="summaryModal" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <h2>🎉 9 打席守備戰報結算</h2>
+    <div class="scoreboard" style="margin-bottom:10px; background:#0f172a; padding:10px; border-radius:10px;">
+      <div class="stat-box"><div class="label">難度</div><div class="val gold" id="sumDiff" style="font-size:16px;">國中版</div></div>
+      <div class="stat-box"><div class="label">出局數</div><div class="val green" id="sumOuts">0</div></div>
+      <div class="stat-box"><div class="label">被安打</div><div class="val red" id="sumHits">0</div></div>
+      <div class="stat-box"><div class="label">守備率</div><div class="val" id="sumAcc">0%</div></div>
+    </div>
+    <p id="sumComment" style="font-weight:700; color:#fde68a;"></p>
+    <h3>📋 逐球回顧</h3>
+    <div id="reviewList" style="max-height:240px; overflow-y:auto;"></div>
+    <div style="display:flex; gap:8px; margin-top:12px;">
+      <button type="button" class="btn-secondary" id="btnCopyReport" style="flex:1;">📋 複製戰績</button>
+      <button type="button" class="btn-primary" id="btnPlayAgain" style="flex:1;">再戰一場</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">已複製戰績到剪貼簿！</div>
+
+<script>
+(function() {
+  "use strict";
+
+  // ==========================================
+  // 1. SVG Coordinate Mapping & Constants
+  // ==========================================
+  const SVG_W = 380;
+  const SVG_H = 345;
+  const ORIGIN_X = 190; // x = 0 at horizontal center
+  const ORIGIN_Y = 312; // y = 0 near bottom
+  const SCALE = 17.2;   // pixels per coordinate unit (16 * 17.2 = 275.2px)
+
+  function toSvgX(mx) {
+    return ORIGIN_X + mx * SCALE;
+  }
+
+  function toSvgY(my) {
+    return ORIGIN_Y - my * SCALE;
+  }
+
+  function toMathX(sx) {
+    return Math.round((sx - ORIGIN_X) / SCALE);
+  }
+
+  function toMathY(sy) {
+    return Math.round((ORIGIN_Y - sy) / SCALE);
+  }
+
+  // URL Hidden Test Modes (?test=catch or ?test=hit)
+  const urlParams = new URLSearchParams(window.location.search);
+  const testMode = urlParams.get("test"); // 'catch' | 'hit' | null
+
+  // ==========================================
+  // 2. Game State & Balanced Difficulty Configs
+  // ==========================================
+  const DIFF_CONFIG = {
+    rookie: {
+      name: "新手版",
+      infieldRadius: 2.2,
+      outfieldRadius: 2.8,
+      spreadMult: 0.72,
+      infieldPenalty: false,
+      mirrorHint: false,
+      reverseChance: 0,
+      requireVerify: false
+    },
+    junior: {
+      name: "國中版",
+      infieldRadius: 2.0,
+      outfieldRadius: 2.5,
+      spreadMult: 1.0,
+      infieldPenalty: true,
+      mirrorHint: false,
+      reverseChance: 0,
+      requireVerify: false
+    },
+    advanced: {
+      name: "進階版",
+      infieldRadius: 1.9,
+      outfieldRadius: 2.4,
+      spreadMult: 1.15,
+      infieldPenalty: true,
+      mirrorHint: true,
+      reverseChance: 0.35,
+      requireVerify: true
+    }
+  };
+
+  // Deliberately leaves open gaps along lines & deep alleys so static default formation yields ~25-35% outs
+  const DEFAULT_FIELDERS = [
+    { id: "1B", name: "一壘", x: 4, y: 5, role: "infield" },
+    { id: "2B", name: "二壘", x: 2, y: 7, role: "infield" },
+    { id: "SS", name: "游擊", x: -2, y: 7, role: "infield" },
+    { id: "3B", name: "三壘", x: -4, y: 5, role: "infield" },
+    { id: "LF", name: "左外", x: -6, y: 11, role: "outfield" },
+    { id: "CF", name: "中外", x: 0, y: 12, role: "outfield" },
+    { id: "RF", name: "右外", x: 6, y: 11, role: "outfield" }
+  ];
+
+  // Tie-break priority order when two or more fielders have exact equal Pythagorean distance
+  const TIE_BREAK_PRIORITY = ["CF", "SS", "2B", "3B", "1B", "LF", "RF"];
+
+  let state = {
+    difficulty: "rookie",
+    inning: 1,
+    maxInnings: 9,
+    outs: 0,
+    hits: 0,
+    fielders: JSON.parse(JSON.stringify(DEFAULT_FIELDERS)),
+    selectedId: "SS",
+    batter: null,
+    history: [],
+    phase: "setup", // 'setup' | 'animating' | 'result'
+    animTimer: null,
+    pendingOutcome: null, // Computed in memory during flight; revealed ONLY after animation finishes
+    verifySolved: false
+  };
+
+  // ==========================================
+  // 3. Batter Profiles & Bivariate Normal Heatmap
+  // ==========================================
+  // Centers shifted toward outer lines & deep gaps so unadjusted default positions rarely cover them
+  const BATTER_ARCHETYPES = [
+    {
+      type: "拉打型",
+      baseMuX: -7.5,
+      baseMuY: 11.5,
+      sx: 2.1,
+      sy: 2.5,
+      ballFlight: "fly",
+      descR: "強勁拉向左半邊線邊深處（第二象限 x ≈ -7~-9, y ≈ 10~13），預設站位有明顯空檔，快將左外野與三游往左移動！",
+      descL: "左打強勁拉向右半邊線邊深處（第一象限 x ≈ 7~9, y ≈ 10~13），與右打呈 y 軸對稱分布！"
+    },
+    {
+      type: "推打型",
+      baseMuX: 7.5,
+      baseMuY: 11.0,
+      sx: 2.1,
+      sy: 2.5,
+      ballFlight: "line",
+      descR: "順勢推向右半邊線邊（第一象限 x ≈ 6~9, y ≈ 9~13），一壘線邊與右外野深處是最大漏洞。",
+      descL: "左打者順勢推向左半邊線邊（第二象限 x ≈ -6~-9, y ≈ 9~13），請加強三壘與左外野線邊覆蓋。"
+    },
+    {
+      type: "飛球型",
+      baseMuX: 0.0,
+      baseMuY: 14.5,
+      sx: 3.8,
+      sy: 1.5,
+      ballFlight: "fly",
+      descR: "高仰角深遠飛球（y ≈ 13~15），預設外野站位在 y=11~12 容易被越過頭頂，需退後鎮守警戒區！",
+      descL: "左打高仰角深遠飛球（y ≈ 13~15），外野三名野手必須大幅後退至 y=14 左右防守。"
+    },
+    {
+      type: "滾地球型",
+      baseMuX: -5.5,
+      baseMuY: 7.2,
+      sx: 2.4,
+      sy: 1.4,
+      ballFlight: "ground",
+      descR: "強勁三遊間與邊線滾地球（x ≈ -4~-7, y ≈ 6~8），注意內野站位既要封鎖空檔又不可過度趨前（R<6.5）！",
+      descL: "左打一二壘間與右線邊滾地球（x ≈ 4~7, y ≈ 6~8），請把一、二壘手往右側空檔移動。"
+    },
+    {
+      type: "平飛型",
+      baseMuX: 4.5,
+      baseMuY: 9.5,
+      sx: 2.6,
+      sy: 1.6,
+      ballFlight: "line",
+      descR: "平直強勁安打球（x ≈ 3~6, y ≈ 8~11），專打內野身後、外野身前的「三不管地帶」！",
+      descL: "左打平飛型（x ≈ -3~-6, y ≈ 8~11），專打左半邊內外野交界空檔，請精算距離縮短空隙。"
+    }
+  ];
+
+  function generateBatter() {
+    const cfg = DIFF_CONFIG[state.difficulty];
+    const hand = Math.random() < 0.5 ? "R" : "L";
+    const arch = BATTER_ARCHETYPES[Math.floor(Math.random() * BATTER_ARCHETYPES.length)];
+    const mirrorSign = hand === "R" ? 1 : -1;
+
+    const muX = Number((arch.baseMuX * mirrorSign).toFixed(1));
+    const muY = arch.baseMuY;
+    const sx = Number((arch.sx * cfg.spreadMult).toFixed(2));
+    const sy = Number((arch.sy * cfg.spreadMult).toFixed(2));
+
+    let targetChallenge = null;
+    if (cfg.reverseChance > 0 && Math.random() < cfg.reverseChance) {
+      const tx = Math.round(clamp(muX + (Math.random() * 4 - 2), -10, 10));
+      const ty = Math.round(clamp(muY + (Math.random() * 3 - 1.5), Math.abs(tx) + 1, 15));
+      targetChallenge = { x: tx, y: ty };
+    }
+
+    let desc = hand === "R" ? arch.descR : arch.descL;
+    if (cfg.mirrorHint && hand === "L") {
+      desc += " 【鏡像提示：左打者熱區與右打者沿 y 軸對稱，x 座標變號】";
+    }
+    if (targetChallenge) {
+      desc = `🎯 反推挑戰：偵測系統預測球將飛向 (${targetChallenge.x}, ${targetChallenge.y})！請算出距離小於覆蓋半徑（內野 ${cfg.infieldRadius}／外野 ${cfg.outfieldRadius}）的整數站位。`;
+    }
+
+    state.batter = {
+      hand,
+      handLabel: hand === "R" ? "右打者" : "左打者",
+      type: arch.type,
+      ballFlight: arch.ballFlight,
+      muX,
+      muY,
+      sx,
+      sy,
+      desc,
+      targetChallenge
+    };
+  }
+
+  // ==========================================
+  // 4. Math Helpers (Pythagorean, Quadrants, Geometry)
+  // ==========================================
+  function clamp(v, min, max) {
+    return Math.max(min, Math.min(max, v));
+  }
+
+  function dist(x1, y1, x2, y2) {
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    return Math.sqrt(dx * dx + dy * dy);
+  }
+
+  function getQuadrantLabel(x, y) {
+    if (x === 0 && y === 0) return "原點 (0,0)";
+    if (x === 0) return "y 軸上";
+    if (y === 0) return "x 軸上";
+    if (x > 0 && y > 0) return "第一象限 (+,+)";
+    if (x < 0 && y > 0) return "第二象限 (-,+)";
+    if (x < 0 && y < 0) return "第三象限 (-,-)";
+    return "第四象限 (+,-)";
+  }
+
+  function isFairCoord(x, y) {
+    if (!Number.isInteger(x) || !Number.isInteger(y)) return false;
+    if (y < Math.abs(x)) return false;
+    if (x === 0 && y === 0) return false; // Home plate occupied by Catcher
+    if (x === 0 && y === 3) return false; // Pitcher mound occupied by Pitcher
+    if (Math.hypot(x, y) > 16) return false;
+    return true;
+  }
+
+  function validateFormation() {
+    const errors = [];
+    const warnings = [];
+
+    for (let i = 0; i < state.fielders.length; i++) {
+      const f = state.fielders[i];
+      if (!isFairCoord(f.x, f.y)) {
+        errors.push(`${f.id}(${f.x},${f.y}) 不可站界外、牆外或與投捕重疊`);
+      }
+      if (f.role === "infield" && Math.hypot(f.x, f.y) < 6.5) {
+        warnings.push(`${f.id}(${f.x},${f.y}) 趨前站位(R<6.5)，身後滾地穿越風險提高`);
+      }
+      for (let j = i + 1; j < state.fielders.length; j++) {
+        const f2 = state.fielders[j];
+        const d = dist(f.x, f.y, f2.x, f2.y);
+        if (d < 2) {
+          errors.push(`${f.id} 與 ${f2.id} 距離 ${d.toFixed(1)} < 2（需保持最小間距 ≥ 2）`);
+        }
+      }
+    }
+    return { valid: errors.length === 0, errors, warnings };
+  }
+
+  // Unified Pythagorean formula formatter:
+  // Exact integer root -> "√4 = 2", "√1 = 1", "√0 = 0", "√25 = 5"
+  // Irrational root -> "√13 ≈ 3.61"
+  function formatPythagoreanSteps(fx, fy, bx, by) {
+    const dx = bx - fx;
+    const dy = by - fy;
+    const dx2 = dx * dx;
+    const dy2 = dy * dy;
+    const sumSq = dx2 + dy2;
+    const d = Math.sqrt(sumSq);
+    const intRoot = Math.round(d);
+    const isExact = intRoot * intRoot === sumSq;
+    const eqResult = isExact ? `= ${intRoot}` : `≈ ${d.toFixed(2)}`;
+
+    const fxDisp = fx < 0 ? `(${fx})` : `${fx}`;
+    const fyDisp = fy < 0 ? `(${fy})` : `${fy}`;
+    const dxStr = dx < 0 ? `(${dx})` : `${dx}`;
+    const dyStr = dy < 0 ? `(${dy})` : `${dy}`;
+
+    return {
+      dx,
+      dy,
+      dx2,
+      dy2,
+      sumSq,
+      d,
+      isExact,
+      eqResult,
+      shortFormula: `√(${dx2} + ${dy2}) = √${sumSq} ${eqResult}`,
+      text:
+        `最近野手 (${fx}, ${fy}) ➔ 落點 (${bx}, ${by})\n` +
+        `d = √[(${bx} - ${fxDisp})² + (${by} - ${fyDisp})²]\n` +
+        `  = √[${dxStr}² + ${dyStr}²]\n` +
+        `  = √(${dx2} + ${dy2}) = √${sumSq} ${eqResult}`
+    };
+  }
+
+  // ==========================================
+  // 5. Static Field SVG Rendering (Grid ABOVE Heatmap, Staggered Labels)
+  // ==========================================
+  function drawStaticField() {
+    const gridLayer = document.getElementById("gridLayer");
+    const diamondLayer = document.getElementById("diamondLayer");
+    const fairTurf = document.getElementById("fairTurf");
+    const fairClipPath = document.getElementById("fairClipPath");
+
+    const wallEdgeX = 16 * Math.SQRT1_2; // ~11.3137
+    const wallEdgeY = 16 * Math.SQRT1_2;
+    const rPx = 16 * SCALE;
+    const pathD = [
+      `M ${toSvgX(0)} ${toSvgY(0)}`,
+      `L ${toSvgX(wallEdgeX)} ${toSvgY(wallEdgeY)}`,
+      `A ${rPx} ${rPx} 0 0 0 ${toSvgX(-wallEdgeX)} ${toSvgY(wallEdgeY)}`,
+      "Z"
+    ].join(" ");
+
+    fairTurf.setAttribute("d", pathD);
+    fairClipPath.setAttribute("d", pathD);
+
+    // Coordinate Grid Lines & Labels (rendered AFTER heatmapLayer in DOM)
+    let gridHtml = "";
+    for (let x = -10; x <= 10; x++) {
+      const sx = toSvgX(x);
+      const isAxis = x === 0;
+      const isMajor = x % 2 === 0;
+      gridHtml += `<line x1="${sx}" y1="${toSvgY(17.2)}" x2="${sx}" y2="${toSvgY(-1)}"
+        stroke="${isAxis ? "#38bdf8" : "rgba(226,232,240,0.34)"}"
+        stroke-width="${isAxis ? 2 : 1}"
+        ${!isAxis && !isMajor ? 'stroke-dasharray="2,2"' : ""} />`;
+      if (isMajor && x !== 0) {
+        gridHtml += `<text x="${sx}" y="${toSvgY(-0.85)}" fill="#f8fafc" font-size="11" font-weight="800" text-anchor="middle">${x}</text>`;
+      }
+    }
+
+    for (let y = 0; y <= 16; y++) {
+      const sy = toSvgY(y);
+      const isAxis = y === 0;
+      const isMajor = y % 2 === 0;
+      gridHtml += `<line x1="${toSvgX(-10.8)}" y1="${sy}" x2="${toSvgX(10.8)}" y2="${sy}"
+        stroke="${isAxis ? "#38bdf8" : "rgba(226,232,240,0.34)"}"
+        stroke-width="${isAxis ? 2 : 1}"
+        ${!isAxis && !isMajor ? 'stroke-dasharray="2,2"' : ""} />`;
+      if (isMajor && y > 0) {
+        // Dark pill behind y-axis numbers so heatmap never obscures them
+        gridHtml += `
+          <rect x="${toSvgX(0) - 21}" y="${sy - 6}" width="17" height="12" rx="3" fill="rgba(8,18,33,0.78)" />
+          <text x="${toSvgX(0) - 5}" y="${sy + 4}" fill="#f8fafc" font-size="11" font-weight="800" text-anchor="end">${y}</text>
+        `;
+      }
+    }
+
+    // Staggered Quadrant & Wall Labels (R=16 placed on upper-right arc away from CF(0,12))
+    gridHtml += `
+      <text x="${toSvgX(10.4)}" y="${toSvgY(0) - 5}" fill="#38bdf8" font-size="12" font-weight="800">x</text>
+      <text x="${toSvgX(0) + 6}" y="${toSvgY(16.9)}" fill="#38bdf8" font-size="12" font-weight="800">y</text>
+      <text x="${toSvgX(7.6)}" y="${toSvgY(15.2)}" fill="#93c5fd" font-size="11" font-weight="800" text-anchor="middle">全壘打牆 R=16</text>
+      <text x="${toSvgX(8.2)}" y="${toSvgY(13.5)}" fill="rgba(241,245,249,0.75)" font-size="11" font-weight="700" text-anchor="middle">第一象限 (+,+)</text>
+      <text x="${toSvgX(-8.2)}" y="${toSvgY(13.5)}" fill="rgba(241,245,249,0.75)" font-size="11" font-weight="700" text-anchor="middle">第二象限 (-,+)</text>
+    `;
+
+    // Foul lines (y = x and y = -x) & Outfield Wall Arc
+    gridHtml += `
+      <line x1="${toSvgX(0)}" y1="${toSvgY(0)}" x2="${toSvgX(wallEdgeX)}" y2="${toSvgY(wallEdgeY)}" stroke="#ffffff" stroke-width="2" />
+      <line x1="${toSvgX(0)}" y1="${toSvgY(0)}" x2="${toSvgX(-wallEdgeX)}" y2="${toSvgY(wallEdgeY)}" stroke="#ffffff" stroke-width="2" />
+      <path d="M ${toSvgX(wallEdgeX)} ${toSvgY(wallEdgeY)} A ${rPx} ${rPx} 0 0 0 ${toSvgX(-wallEdgeX)} ${toSvgY(wallEdgeY)}"
+        fill="none" stroke="#3b82f6" stroke-width="4" />
+    `;
+    gridLayer.innerHTML = gridHtml;
+
+    // Infield Diamond & Staggered Base Labels ("二壘(0,8)" placed BELOW second base to avoid SS/2B overlap)
+    const diamondPts = `${toSvgX(0)},${toSvgY(0)} ${toSvgX(4)},${toSvgY(4)} ${toSvgX(0)},${toSvgY(8)} ${toSvgX(-4)},${toSvgY(4)}`;
+    diamondLayer.innerHTML = `
+      <polygon points="${diamondPts}" fill="rgba(161, 114, 73, 0.32)" stroke="#d97706" stroke-width="1.5" />
+      <circle cx="${toSvgX(0)}" cy="${toSvgY(3)}" r="10" fill="#92400e" stroke="#fbbf24" stroke-width="1" />
+      <!-- Bases -->
+      <rect x="${toSvgX(4)-5}" y="${toSvgY(4)-5}" width="10" height="10" fill="#fff" transform="rotate(45 ${toSvgX(4)} ${toSvgY(4)})" />
+      <rect x="${toSvgX(0)-5}" y="${toSvgY(8)-5}" width="10" height="10" fill="#fff" transform="rotate(45 ${toSvgX(0)} ${toSvgY(8)})" />
+      <rect x="${toSvgX(-4)-5}" y="${toSvgY(4)-5}" width="10" height="10" fill="#fff" transform="rotate(45 ${toSvgX(-4)} ${toSvgY(4)})" />
+      <polygon points="${toSvgX(0)},${toSvgY(0)+5} ${toSvgX(0)-5},${toSvgY(0)} ${toSvgX(0)-5},${toSvgY(0)-5} ${toSvgX(0)+5},${toSvgY(0)-5} ${toSvgX(0)+5},${toSvgY(0)}" fill="#fff" />
+      <!-- Base Labels -->
+      <text x="${toSvgX(4)+8}" y="${toSvgY(4)+4}" fill="#fde68a" font-size="10" font-weight="700">一壘(4,4)</text>
+      <text x="${toSvgX(0)}" y="${toSvgY(8)+16}" fill="#fde68a" font-size="10" font-weight="700" text-anchor="middle">二壘(0,8)</text>
+      <text x="${toSvgX(-4)-8}" y="${toSvgY(4)+4}" fill="#fde68a" font-size="10" font-weight="700" text-anchor="end">三壘(-4,4)</text>
+      <text x="${toSvgX(0)+12}" y="${toSvgY(0)+11}" fill="#fde68a" font-size="10" font-weight="700">本壘(0,0)</text>
+    `;
+  }
+
+  // ==========================================
+  // 6. Heatmap Rendering (Translucent so grid stays visible)
+  // ==========================================
+  function renderHeatmap() {
+    const layer = document.getElementById("heatmapLayer");
+    const b = state.batter;
+    if (!b) return;
+
+    if (b.targetChallenge) {
+      const tx = toSvgX(b.targetChallenge.x);
+      const ty = toSvgY(b.targetChallenge.y);
+      const cfg = DIFF_CONFIG[state.difficulty];
+      layer.innerHTML = `
+        <circle cx="${tx}" cy="${ty}" r="${cfg.outfieldRadius * SCALE}" fill="rgba(168, 85, 247, 0.24)" stroke="#c084fc" stroke-width="2" stroke-dasharray="4,3" />
+        <circle cx="${tx}" cy="${ty}" r="5" fill="#e9d5ff" />
+        <text x="${tx}" y="${ty - 10}" fill="#f3e8ff" font-size="12" font-weight="800" text-anchor="middle">預測落點 (${b.targetChallenge.x}, ${b.targetChallenge.y})</text>
+      `;
+      return;
+    }
+
+    let html = "";
+    for (let x = -11; x <= 11; x++) {
+      for (let y = 1; y <= 16; y++) {
+        if (y < Math.abs(x) - 0.5 || Math.hypot(x, y) > 16.5) continue;
+        const zx = (x - b.muX) / b.sx;
+        const zy = (y - b.muY) / b.sy;
+        const density = Math.exp(-0.5 * (zx * zx + zy * zy));
+        if (density > 0.16) {
+          const alpha = Math.min(0.46, density * 0.45).toFixed(2);
+          const color = density > 0.65 ? `rgba(239, 68, 68, ${alpha})` : `rgba(251, 191, 36, ${alpha})`;
+          const rx = toSvgX(x - 0.5);
+          const ry = toSvgY(y + 0.5);
+          html += `<rect x="${rx}" y="${ry}" width="${SCALE}" height="${SCALE}" fill="${color}" />`;
+        }
+      }
+    }
+    layer.innerHTML = html;
+  }
+
+  // ==========================================
+  // 7. Fielders & Coverage Circles Rendering
+  // ==========================================
+  function renderFielders() {
+    const covLayer = document.getElementById("coverageLayer");
+    const fldLayer = document.getElementById("fieldersLayer");
+    const cfg = DIFF_CONFIG[state.difficulty];
+
+    let covHtml = "";
+    let fldHtml = "";
+
+    // Fixed Pitcher (0,3) & Catcher (0,0)
+    fldHtml += `
+      <g>
+        <circle cx="${toSvgX(0)}" cy="${toSvgY(3)}" r="10" fill="#475569" stroke="#cbd5e1" stroke-width="1.5" />
+        <text x="${toSvgX(0)}" y="${toSvgY(3)+4}" fill="#fff" font-size="10" font-weight="800" text-anchor="middle">P</text>
+        <circle cx="${toSvgX(0)}" cy="${toSvgY(0)}" r="10" fill="#475569" stroke="#cbd5e1" stroke-width="1.5" />
+        <text x="${toSvgX(0)}" y="${toSvgY(0)+4}" fill="#fff" font-size="10" font-weight="800" text-anchor="middle">C</text>
+      </g>
+    `;
+
+    state.fielders.forEach(f => {
+      const sx = toSvgX(f.x);
+      const sy = toSvgY(f.y);
+      const rUnits = f.role === "infield" ? cfg.infieldRadius : cfg.outfieldRadius;
+      const rPx = rUnits * SCALE;
+      const isSelected = f.id === state.selectedId;
+      const isInfieldClose = f.role === "infield" && Math.hypot(f.x, f.y) < 6.5;
+
+      covHtml += `<circle cx="${sx}" cy="${sy}" r="${rPx}"
+        fill="${isSelected ? "rgba(251,191,36,0.18)" : "rgba(56,189,248,0.12)"}"
+        stroke="${isInfieldClose ? "#f97316" : (isSelected ? "#fbbf24" : "rgba(56,189,248,0.55)")}"
+        stroke-width="${isSelected ? 2 : 1.3}"
+        stroke-dasharray="${isInfieldClose ? "4,2" : "none"}" />`;
+
+      fldHtml += `
+        <g class="fielder-node" data-id="${f.id}" style="cursor:grab;">
+          <circle cx="${sx}" cy="${sy}" r="14"
+            fill="${isSelected ? "#f59e0b" : "#0284c7"}"
+            stroke="${isSelected ? "#ffffff" : "#bae6fd"}"
+            stroke-width="${isSelected ? 2.5 : 1.5}" />
+          <text x="${sx}" y="${sy + 4}" fill="#ffffff" font-size="11" font-weight="900" text-anchor="middle" pointer-events="none">${f.id}</text>
+          <rect x="${sx - 23}" y="${sy + 15}" width="46" height="15" rx="4" fill="rgba(15,23,42,0.88)" pointer-events="none" />
+          <text x="${sx}" y="${sy + 26}" fill="#fde68a" font-size="10" font-weight="700" text-anchor="middle" pointer-events="none">(${f.x},${f.y})</text>
+        </g>
+      `;
+    });
+
+    covLayer.innerHTML = covHtml;
+    fldLayer.innerHTML = fldHtml;
+    renderRosterUI();
+  }
+
+  function renderRosterUI() {
+    const chipsContainer = document.getElementById("fielderChips");
+    chipsContainer.innerHTML = state.fielders.map(f => {
+      const sel = f.id === state.selectedId ? "selected" : "";
+      const warn = (f.role === "infield" && Math.hypot(f.x, f.y) < 6.5) ? "warn-infield" : "";
+      return `
+        <button type="button" class="f-chip ${sel} ${warn}" data-id="${f.id}">
+          <span class="pos">${f.id} ${f.name}</span>
+          <span class="coords">(${f.x},${f.y})</span>
+        </button>
+      `;
+    }).join("");
+
+    const active = state.fielders.find(f => f.id === state.selectedId);
+    if (active) {
+      document.getElementById("selectedFielderLabel").textContent = `選取：${active.id} ${active.name}`;
+      document.getElementById("inputX").value = active.x;
+      document.getElementById("inputY").value = active.y;
+    }
+
+    if (state.phase === "setup") {
+      const val = validateFormation();
+      const banner = document.getElementById("statusBanner");
+      const pitchBtn = document.getElementById("btnPitch");
+
+      if (!val.valid) {
+        banner.className = "status-banner error";
+        banner.textContent = "⚠️ 佈陣違規：" + val.errors[0];
+        pitchBtn.disabled = true;
+      } else if (val.warnings.length > 0 && DIFF_CONFIG[state.difficulty].infieldPenalty) {
+        banner.className = "status-banner warn";
+        banner.textContent = "⚡ 戰術提醒：" + val.warnings[0];
+        pitchBtn.disabled = false;
+      } else {
+        banner.className = "status-banner";
+        banner.textContent = "✅ 佈陣合規！依熱區調整野手後，按下「開球」計算守備距離。";
+        pitchBtn.disabled = false;
+      }
+    }
+  }
+
+  // ==========================================
+  // 8. Touch & Mouse Dragging + Tap-to-Move on SVG
+  // ==========================================
+  let draggingId = null;
+
+  function getSvgPointFromEvent(e) {
+    const svg = document.getElementById("fieldSvg");
+    const rect = svg.getBoundingClientRect();
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    const sx = ((clientX - rect.left) / rect.width) * SVG_W;
+    const sy = ((clientY - rect.top) / rect.height) * SVG_H;
+    return { sx, sy };
+  }
+
+  function setupFieldInteractions() {
+    const svg = document.getElementById("fieldSvg");
+    const tooltip = document.getElementById("dragTooltip");
+
+    function startDrag(e) {
+      if (state.phase !== "setup") return;
+      const targetNode = e.target.closest(".fielder-node");
+      if (targetNode) {
+        draggingId = targetNode.getAttribute("data-id");
+        state.selectedId = draggingId;
+        const f = state.fielders.find(item => item.id === draggingId);
+        tooltip.textContent = `${f.id} (${f.x}, ${f.y}) ｜ ${getQuadrantLabel(f.x, f.y)}`;
+        tooltip.classList.add("visible");
+        renderFielders();
+        e.preventDefault();
+      }
+    }
+
+    function moveDrag(e) {
+      if (!draggingId || state.phase !== "setup") return;
+      e.preventDefault();
+      const { sx, sy } = getSvgPointFromEvent(e);
+      let mx = clamp(toMathX(sx), -11, 11);
+      let my = clamp(toMathY(sy), 1, 16);
+
+      if (my < Math.abs(mx)) {
+        my = Math.abs(mx);
+      }
+      while (Math.hypot(mx, my) > 16 && my > 1) {
+        my -= 1;
+      }
+
+      const f = state.fielders.find(item => item.id === draggingId);
+      if (f) {
+        f.x = Math.round(mx);
+        f.y = Math.round(my);
+        tooltip.textContent = `${f.id} (${f.x}, ${f.y}) ｜ ${getQuadrantLabel(f.x, f.y)}`;
+        renderFielders();
+      }
+    }
+
+    function endDrag() {
+      if (draggingId) {
+        draggingId = null;
+        tooltip.classList.remove("visible");
+      }
+    }
+
+    svg.addEventListener("click", (e) => {
+      if (state.phase !== "setup" || draggingId) return;
+      if (e.target.closest(".fielder-node")) return;
+      const { sx, sy } = getSvgPointFromEvent(e);
+      const mx = Math.round(clamp(toMathX(sx), -11, 11));
+      const my = Math.round(clamp(toMathY(sy), 1, 16));
+      if (isFairCoord(mx, my)) {
+        const f = state.fielders.find(item => item.id === state.selectedId);
+        if (f) {
+          f.x = mx;
+          f.y = my;
+          renderFielders();
+        }
+      }
+    });
+
+    svg.addEventListener("mousedown", startDrag);
+    window.addEventListener("mousemove", moveDrag);
+    window.addEventListener("mouseup", endDrag);
+
+    svg.addEventListener("touchstart", startDrag, { passive: false });
+    window.addEventListener("touchmove", moveDrag, { passive: false });
+    window.addEventListener("touchend", endDrag);
+  }
+
+  // ==========================================
+  // 9. Pitch Simulation, Tie-Break & Strict Animation Timing
+  // ==========================================
+  function sampleGaussian(mean, std) {
+    let u = 0, v = 0;
+    while (u === 0) u = Math.random();
+    while (v === 0) v = Math.random();
+    const z = Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+    return mean + z * std;
+  }
+
+  function generateLandingPoint() {
+    const b = state.batter;
+    if (testMode === "catch") {
+      const f = state.fielders[0];
+      return { bx: f.x, by: f.y };
+    }
+    if (testMode === "hit") {
+      for (let y = 13; y >= 5; y--) {
+        for (let x = -9; x <= 9; x++) {
+          if (isFairCoord(x, y) && state.fielders.every(f => dist(f.x, f.y, x, y) > 4.2)) {
+            return { bx: x, by: y };
+          }
+        }
+      }
+    }
+
+    if (b.targetChallenge) {
+      return { bx: b.targetChallenge.x, by: b.targetChallenge.y };
+    }
+
+    const rawX = sampleGaussian(b.muX, b.sx);
+    const rawY = sampleGaussian(b.muY, b.sy);
+
+    const bx = Math.round(clamp(rawX, -11, 11));
+    let by = Math.round(clamp(rawY, Math.abs(bx) + 1, 18));
+    if (bx === 0 && by === 3) by = 4;
+    return { bx, by };
+  }
+
+  // Evaluates play in memory; supports exact Pythagorean tie-break detection
+  function evaluatePlay(bx, by) {
+    const cfg = DIFF_CONFIG[state.difficulty];
+    const b = state.batter;
+    const ballR = Math.hypot(bx, by);
+
+    // Compute squared integer distance for every fielder to ensure exact tie detection
+    const candidates = state.fielders.map(f => {
+      const dx = bx - f.x;
+      const dy = by - f.y;
+      const sumSq = dx * dx + dy * dy;
+      return {
+        fielder: f,
+        sumSq,
+        d: Math.sqrt(sumSq),
+        priority: TIE_BREAK_PRIORITY.indexOf(f.id)
+      };
+    });
+
+    candidates.sort((a, c) => {
+      if (a.sumSq !== c.sumSq) return a.sumSq - c.sumSq;
+      return a.priority - c.priority;
+    });
+
+    const best = candidates[0];
+    const tiedFielders = candidates.filter(c => c.sumSq === best.sumSq).map(c => c.fielder);
+    const nearest = best.fielder;
+
+    const mathInfo = formatPythagoreanSteps(nearest.x, nearest.y, bx, by);
+    const covR = nearest.role === "infield" ? cfg.infieldRadius : cfg.outfieldRadius;
+    const fielderR = Math.hypot(nearest.x, nearest.y);
+
+    let tieNote = "";
+    if (tiedFielders.length > 1) {
+      const tiedNames = tiedFielders.map(tf => `${tf.id}(${tf.x},${tf.y})`).join("、");
+      tieNote = `【同距判定】${tiedNames} 距離落點皆為 √${best.sumSq} ${mathInfo.eqResult}，依守備優先順位由 ${nearest.id} 負責接球。`;
+    }
+
+    // Case 1: Over the fence Home Run (R > 16)
+    if (ballR > 16 && testMode !== "catch") {
+      return {
+        outcomeType: "hr",
+        outcomeTitle: "💥 全壘打！(Home Run)",
+        isOut: false,
+        bx, by, nearest, mathInfo, covR, tieNote,
+        explanation: `擊球落點 (${bx}, ${by}) 距離本壘 R = √(${bx}² + ${by}²) = √${bx * bx + by * by} ≈ ${ballR.toFixed(2)} > 16，飛出全壘打牆外！`
+      };
+    }
+
+    // Case 2: Infield playing too shallow (R < 6.5) and ground/line ball goes past them
+    const infieldBypassed =
+      cfg.infieldPenalty &&
+      nearest.role === "infield" &&
+      fielderR < 6.5 &&
+      (b.ballFlight === "ground" || b.ballFlight === "line") &&
+      ballR > fielderR + 1.2 &&
+      testMode !== "catch";
+
+    if (infieldBypassed && best.d > 1.0) {
+      return {
+        outcomeType: "hit",
+        outcomeTitle: "⚡ 內野穿越安打！(Through the Infield)",
+        isOut: false,
+        bx, by, nearest, mathInfo, covR, tieNote,
+        explanation: `${tieNote ? tieNote + "\n" : ""}雖然 ${nearest.id}(${nearest.x},${nearest.y}) 距離落點 ${mathInfo.shortFormula}，但因內野趨前過深（R = ${fielderR.toFixed(1)} < 6.5），滾地球快速穿越防線形成安打！`
+      };
+    }
+
+    // Case 3: Distance vs Coverage Radius Comparison
+    if (testMode === "catch" || best.d <= covR) {
+      return {
+        outcomeType: "out",
+        outcomeTitle: "🧤 精準接殺出局！(OUT)",
+        isOut: true,
+        bx, by, nearest, mathInfo, covR, tieNote,
+        explanation: `${tieNote ? tieNote + "\n" : ""}${nearest.id}(${nearest.x},${nearest.y}) 到落點的距離 ${mathInfo.shortFormula} ≤ 覆蓋半徑 ${covR}，成功在範圍內接殺出局！`
+      };
+    } else if (best.d <= covR + 0.45 && testMode !== "hit") {
+      const prob = Math.max(0.15, 1 - (best.d - covR) / 0.5);
+      if (Math.random() < prob) {
+        return {
+          outcomeType: "out",
+          outcomeTitle: "🌟 美技飛撲接殺！(Diving Out)",
+          isOut: true,
+          bx, by, nearest, mathInfo, covR, tieNote,
+          explanation: `${tieNote ? tieNote + "\n" : ""}距離 ${mathInfo.shortFormula} 略大於標準半徑 ${covR}，但 ${nearest.id} 拼命飛撲攔下這球！下次再往 (${bx}, ${by}) 靠近 1 格會更穩喔！`
+        };
+      }
+    }
+
+    return {
+      outcomeType: "hit",
+      outcomeTitle: "⚾ 落地形成安打！(HIT)",
+      isOut: false,
+      bx, by, nearest, mathInfo, covR, tieNote,
+      explanation: `${tieNote ? tieNote + "\n" : ""}最近的 ${nearest.id}(${nearest.x},${nearest.y}) 距離落點 ${mathInfo.shortFormula}，大於覆蓋半徑 ${covR}，球落在空檔形成安打。試著觀察熱區把野手往該區移動！`
+    };
+  }
+
+  function startPitchPlay() {
+    const val = validateFormation();
+    if (!val.valid || state.phase !== "setup") return;
+
+    // 1. Compute trajectory & outcome in memory ONLY (Do NOT update scoreboard or result card yet!)
+    const { bx, by } = generateLandingPoint();
+    state.pendingOutcome = evaluatePlay(bx, by);
+    state.phase = "animating";
+    state.verifySolved = false;
+
+    // 2. Lock UI into flight state with neutral prompt (no spoiler)
+    document.getElementById("btnPitch").style.display = "none";
+    document.getElementById("btnSkipAnim").style.display = "block";
+    document.getElementById("rosterPanel").style.display = "none";
+    const banner = document.getElementById("statusBanner");
+    banner.className = "status-banner flying";
+    banner.textContent = "⚾ 擊球飛出！觀察球路軌跡與落點位置...";
+
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduceMotion) {
+      revealPlayResult();
+      return;
+    }
+
+    // 3. Animate ball flight from Home (0,0) to (bx, by)
+    const animLayer = document.getElementById("playAnimLayer");
+    const startX = toSvgX(0);
+    const startY = toSvgY(0);
+    const endX = toSvgX(bx);
+    const endY = toSvgY(by);
+    const duration = 750;
+    const startTime = performance.now();
+
+    function step(now) {
+      if (state.phase !== "animating") return;
+      const t = Math.min(1, (now - startTime) / duration);
+      const ease = 1 - Math.pow(1 - t, 2);
+      const cx = startX + (endX - startX) * ease;
+      const cy = startY + (endY - startY) * ease;
+
+      animLayer.innerHTML = `
+        <line x1="${startX}" y1="${startY}" x2="${cx}" y2="${cy}" stroke="#fde047" stroke-width="2.5" stroke-dasharray="5,3" />
+        <circle cx="${cx}" cy="${cy}" r="${6 + Math.sin(t * Math.PI) * 4}" fill="#ffffff" stroke="#ef4444" stroke-width="2" />
+      `;
+
+      if (t < 1) {
+        state.animTimer = requestAnimationFrame(step);
+      } else {
+        revealPlayResult();
+      }
+    }
+
+    state.animTimer = requestAnimationFrame(step);
+  }
+
+  // Called ONLY when ball flight animation completes OR user clicks "Skip Animation"
+  function revealPlayResult() {
+    if (state.phase !== "animating" || !state.pendingOutcome) return;
+    if (state.animTimer) cancelAnimationFrame(state.animTimer);
+
+    state.phase = "result";
+    const play = state.pendingOutcome;
+
+    document.getElementById("btnSkipAnim").style.display = "none";
+    const banner = document.getElementById("statusBanner");
+    banner.className = "status-banner";
+    banner.textContent = `📍 球已落地於 (${play.bx}, ${play.by})，請檢視下方畢氏定理距離判定！`;
+
+    // 1. Draw Pythagorean right triangle & landing marker on SVG
+    const animLayer = document.getElementById("playAnimLayer");
+    const fx = toSvgX(play.nearest.x);
+    const fy = toSvgY(play.nearest.y);
+    const bx = toSvgX(play.bx);
+    const by = toSvgY(play.by);
+    const lineColor = play.isOut ? "#22c55e" : "#ef4444";
+
+    animLayer.innerHTML = `
+      <line x1="${toSvgX(0)}" y1="${toSvgY(0)}" x2="${bx}" y2="${by}" stroke="rgba(253,224,71,0.45)" stroke-width="1.8" stroke-dasharray="4,3" />
+      <line x1="${fx}" y1="${fy}" x2="${bx}" y2="${fy}" stroke="#38bdf8" stroke-width="2" stroke-dasharray="3,2" />
+      <line x1="${bx}" y1="${fy}" x2="${bx}" y2="${by}" stroke="#38bdf8" stroke-width="2" stroke-dasharray="3,2" />
+      <line x1="${fx}" y1="${fy}" x2="${bx}" y2="${by}" stroke="${lineColor}" stroke-width="3" />
+      <circle cx="${bx}" cy="${by}" r="7" fill="${lineColor}" stroke="#ffffff" stroke-width="2" />
+      <rect x="${bx - 32}" y="${by - 25}" width="64" height="17" rx="4" fill="#0f172a" stroke="${lineColor}" stroke-width="1" />
+      <text x="${bx}" y="${by - 13}" fill="#ffffff" font-size="11" font-weight="800" text-anchor="middle">落點(${play.bx},${play.by})</text>
+    `;
+
+    // 2. NOW update scoreboard & history (no premature spoiler)
+    if (play.isOut) state.outs++;
+    else state.hits++;
+
+    state.history.push({
+      inning: state.inning,
+      batter: `${state.batter.handLabel}・${state.batter.type}`,
+      landing: `(${play.bx}, ${play.by})`,
+      fielder: `${play.nearest.id}(${play.nearest.x},${play.nearest.y})`,
+      formula: play.mathInfo.shortFormula,
+      result: play.outcomeTitle,
+      isOut: play.isOut
+    });
+
+    updateHUD();
+
+    // 3. Reveal Result Card & Math Explanation
+    const resPanel = document.getElementById("resultPanel");
+    const outcomeEl = document.getElementById("resultOutcome");
+    outcomeEl.textContent = play.outcomeTitle;
+    outcomeEl.className = "result-outcome " + (play.outcomeType === "out" ? "outcome-out" : (play.outcomeType === "hr" ? "outcome-hr" : "outcome-hit"));
+
+    document.getElementById("mathFormulaBox").textContent = play.mathInfo.text;
+    document.getElementById("coachFeedback").textContent = play.explanation;
+
+    const cfg = DIFF_CONFIG[state.difficulty];
+    const verifyBox = document.getElementById("verifyBox");
+    if (cfg.requireVerify) {
+      verifyBox.style.display = "block";
+      const dxStr = play.mathInfo.dx < 0 ? `(${play.mathInfo.dx})` : `${play.mathInfo.dx}`;
+      const dyStr = play.mathInfo.dy < 0 ? `(${play.mathInfo.dy})` : `${play.mathInfo.dy}`;
+      document.getElementById("verifyPrompt").textContent = `${dxStr}² + ${dyStr}²`;
+      document.getElementById("verifyInput").value = "";
+      document.getElementById("verifyFeedback").textContent = "";
+    } else {
+      verifyBox.style.display = "none";
+    }
+
+    const nextBtn = document.getElementById("btnNextBatter");
+    nextBtn.textContent = state.inning >= state.maxInnings ? "查看 9 打席總結算 🏆" : `下一位打者 (${state.inning + 1}/${state.maxInnings}) ➔`;
+
+    resPanel.classList.add("visible");
+  }
+
+  function nextTurn() {
+    if (state.inning >= state.maxInnings) {
+      showFinalSummary();
+      return;
+    }
+    state.inning++;
+    state.phase = "setup";
+    state.pendingOutcome = null;
+
+    document.getElementById("resultPanel").classList.remove("visible");
+    document.getElementById("playAnimLayer").innerHTML = "";
+    document.getElementById("rosterPanel").style.display = "block";
+    document.getElementById("btnPitch").style.display = "block";
+
+    generateBatter();
+    updateHUD();
+    renderHeatmap();
+    renderFielders();
+  }
+
+  // ==========================================
+  // 10. HUD, LocalStorage Best Records & Summary
+  // ==========================================
+  function updateHUD() {
+    document.getElementById("statInning").textContent = `${state.inning} / ${state.maxInnings}`;
+    document.getElementById("statOuts").textContent = state.outs;
+    document.getElementById("statHits").textContent = state.hits;
+
+    const total = state.outs + state.hits;
+    const acc = total === 0 ? 100 : Math.round((state.outs / total) * 100);
+    document.getElementById("statAcc").textContent = `${acc}%`;
+
+    if (state.batter) {
+      document.getElementById("batterHand").textContent = state.batter.handLabel;
+      document.getElementById("batterType").textContent = state.batter.type;
+      document.getElementById("batterDesc").textContent = state.batter.desc;
+      document.getElementById("specialTaskBadge").style.display = state.batter.targetChallenge ? "inline-block" : "none";
+    }
+  }
+
+  function saveBestRecord(diffKey, outs, acc) {
+    const storageKey = "coord_defense_best_v2";
+    let data = {};
+    try {
+      data = JSON.parse(localStorage.getItem(storageKey) || "{}");
+    } catch (e) {
+      data = {};
+    }
+    const prev = data[diffKey];
+    if (!prev || outs > prev.outs || (outs === prev.outs && acc > prev.acc)) {
+      data[diffKey] = {
+        outs,
+        acc,
+        date: new Date().toLocaleDateString("zh-TW")
+      };
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(data));
+      } catch (e) {}
+      return true;
+    }
+    return false;
+  }
+
+  function renderBestRecordsModal() {
+    const storageKey = "coord_defense_best_v2";
+    let data = {};
+    try {
+      data = JSON.parse(localStorage.getItem(storageKey) || "{}");
+    } catch (e) {}
+
+    const container = document.getElementById("bestRecordsContent");
+    container.innerHTML = Object.keys(DIFF_CONFIG).map(key => {
+      const rec = data[key];
+      const title = DIFF_CONFIG[key].name;
+      if (!rec) {
+        return `<div class="review-item"><b>${title}</b>：尚無完賽紀錄</div>`;
+      }
+      return `<div class="review-item"><b>${title}</b>：最高 <b>${rec.outs} 出局</b>（守備率 ${rec.acc}%）<br><span style="color:#cbd5e1;font-size:15px;">達成日期：${rec.date}</span></div>`;
+    }).join("");
+  }
+
+  function showFinalSummary() {
+    const acc = Math.round((state.outs / state.maxInnings) * 100);
+    const isNewRecord = saveBestRecord(state.difficulty, state.outs, acc);
+
+    document.getElementById("sumDiff").textContent = DIFF_CONFIG[state.difficulty].name;
+    document.getElementById("sumOuts").textContent = state.outs;
+    document.getElementById("sumHits").textContent = state.hits;
+    document.getElementById("sumAcc").textContent = `${acc}%`;
+
+    let comment = "";
+    if (state.outs >= 7) {
+      comment = "🏆 黃金手套級神調度！你對直角座標象限與畢氏定理距離的掌握非常精準！";
+    } else if (state.outs >= 4) {
+      comment = "👏 表現穩健！善用打者熱區與覆蓋半徑，再微調站位就能抓下更多出局數！";
+    } else {
+      comment = "💪 教練持續累積經驗中！記得依每打席的熱區把野手移進深色高機率區喔！";
+    }
+    if (isNewRecord) {
+      comment = "🎉 締造該難度歷史最佳紀錄！ " + comment;
+    }
+    document.getElementById("sumComment").textContent = comment;
+
+    document.getElementById("reviewList").innerHTML = state.history.map(item => `
+      <div class="review-item">
+        <div style="display:flex;justify-content:space-between;font-weight:700;">
+          <span>第 ${item.inning} 打席（${item.batter}）</span>
+          <span style="color:${item.isOut ? "#4ade80" : "#fbbf24"};">${item.isOut ? "出局" : "安打"}</span>
+        </div>
+        <div style="color:#e2e8f0;margin-top:4px;">
+          落點 <b>${item.landing}</b> ｜ 接球判定 <b>${item.fielder}</b><br>
+          畢氏算式：<code>${item.formula}</code>
+        </div>
+      </div>
+    `).join("");
+
+    document.getElementById("summaryModal").classList.add("open");
+  }
+
+  function copyReportToClipboard() {
+    const acc = Math.round((state.outs / state.maxInnings) * 100);
+    const lines = [
+      `⚾《座標守備陣》戰績報告（${DIFF_CONFIG[state.difficulty].name}）`,
+      `成績：${state.outs} 出局 / ${state.hits} 被安打（守備率 ${acc}%）`,
+      `--- 逐球畢氏距離回顧 ---`,
+      ...state.history.map(h => `第${h.inning}席 ${h.batter} 落點${h.landing} → ${h.fielder} 距離${h.formula} [${h.isOut ? "出局" : "安打"}]`)
+    ];
+    const text = lines.join("\n");
+
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.left = "-9999px";
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand("copy");
+      const toast = document.getElementById("toast");
+      toast.style.display = "block";
+      setTimeout(() => { toast.style.display = "none"; }, 2200);
+    } catch (e) {}
+    document.body.removeChild(ta);
+  }
+
+  function resetGame(diffKey) {
+    if (diffKey) state.difficulty = diffKey;
+    if (state.animTimer) cancelAnimationFrame(state.animTimer);
+    state.inning = 1;
+    state.outs = 0;
+    state.hits = 0;
+    state.history = [];
+    state.phase = "setup";
+    state.pendingOutcome = null;
+    state.fielders = JSON.parse(JSON.stringify(DEFAULT_FIELDERS));
+
+    document.getElementById("summaryModal").classList.remove("open");
+    document.getElementById("resultPanel").classList.remove("visible");
+    document.getElementById("playAnimLayer").innerHTML = "";
+    document.getElementById("rosterPanel").style.display = "block";
+    document.getElementById("btnPitch").style.display = "block";
+    document.getElementById("btnSkipAnim").style.display = "none";
+
+    generateBatter();
+    updateHUD();
+    renderHeatmap();
+    renderFielders();
+  }
+
+  // ==========================================
+  // 11. Event Bindings & Initialization
+  // ==========================================
+  function bindEvents() {
+    document.querySelectorAll(".diff-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".diff-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        resetGame(btn.getAttribute("data-diff"));
+      });
+    });
+
+    document.getElementById("fielderChips").addEventListener("click", (e) => {
+      const chip = e.target.closest(".f-chip");
+      if (!chip || state.phase !== "setup") return;
+      state.selectedId = chip.getAttribute("data-id");
+      renderFielders();
+    });
+
+    document.getElementById("btnApplyCoord").addEventListener("click", () => {
+      if (state.phase !== "setup") return;
+      const xVal = parseInt(document.getElementById("inputX").value, 10);
+      const yVal = parseInt(document.getElementById("inputY").value, 10);
+      if (Number.isNaN(xVal) || Number.isNaN(yVal)) return;
+      const f = state.fielders.find(item => item.id === state.selectedId);
+      if (f) {
+        f.x = clamp(xVal, -15, 15);
+        f.y = clamp(yVal, 0, 16);
+        renderFielders();
+      }
+    });
+
+    document.getElementById("btnResetPos").addEventListener("click", () => {
+      if (state.phase !== "setup") return;
+      state.fielders = JSON.parse(JSON.stringify(DEFAULT_FIELDERS));
+      renderFielders();
+    });
+
+    document.getElementById("btnPitch").addEventListener("click", startPitchPlay);
+    document.getElementById("btnSkipAnim").addEventListener("click", revealPlayResult);
+    document.getElementById("btnNextBatter").addEventListener("click", nextTurn);
+
+    document.getElementById("btnCheckVerify").addEventListener("click", () => {
+      if (!state.pendingOutcome) return;
+      const userAns = parseInt(document.getElementById("verifyInput").value, 10);
+      const target = state.pendingOutcome.mathInfo.sumSq;
+      const fb = document.getElementById("verifyFeedback");
+      if (userAns === target) {
+        fb.style.color = "#4ade80";
+        fb.textContent = `✅ 答對了！√${target} ${state.pendingOutcome.mathInfo.eqResult}`;
+      } else {
+        fb.style.color = "#fca5a5";
+        fb.textContent = `再算看看：(${state.pendingOutcome.mathInfo.dx})² + (${state.pendingOutcome.mathInfo.dy})² = ${state.pendingOutcome.mathInfo.dx2} + ${state.pendingOutcome.mathInfo.dy2}`;
+      }
+    });
+
+    document.getElementById("btnRules").addEventListener("click", () => {
+      document.getElementById("rulesModal").classList.add("open");
+    });
+    document.getElementById("btnCloseRules").addEventListener("click", () => {
+      document.getElementById("rulesModal").classList.remove("open");
+    });
+
+    document.getElementById("btnBest").addEventListener("click", () => {
+      renderBestRecordsModal();
+      document.getElementById("bestModal").classList.add("open");
+    });
+    document.getElementById("btnCloseBest").addEventListener("click", () => {
+      document.getElementById("bestModal").classList.remove("open");
+    });
+
+    document.getElementById("btnCopyReport").addEventListener("click", copyReportToClipboard);
+    document.getElementById("btnPlayAgain").addEventListener("click", () => resetGame());
+  }
+
+  // Boot
+  drawStaticField();
+  setupFieldInteractions();
+  bindEvents();
+  resetGame("rookie");
+})();
+</script>
+</body>
+</html>
